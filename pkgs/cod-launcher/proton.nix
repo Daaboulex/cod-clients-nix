@@ -73,10 +73,10 @@ writeShellApplication {
           menu+=("$i" "$p")
           i=$((i + 1))
         done
-        sel="$(kdialog --menu "Proton for $client" "''${menu[@]}" 2>/dev/null || true)"
+        sel="$(kdialog --menu "Proton for $client" "''${menu[@]}" || true)"
         [ -n "$sel" ] && choice="''${protons[$sel]}"
       elif command -v zenity >/dev/null 2>&1; then
-        choice="$(printf '%s\n' "''${protons[@]}" | zenity --list --title "Proton for $client" --column "Proton" 2>/dev/null || true)"
+        choice="$(printf '%s\n' "''${protons[@]}" | zenity --list --title "Proton for $client" --column "Proton" || true)"
       else
         echo "Pick a Proton for $client:"
         i=1

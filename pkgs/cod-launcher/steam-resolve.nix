@@ -20,7 +20,7 @@
       if [ -f "$lf" ]; then
         while IFS= read -r cand; do
           libs+=("$cand")
-        done < <(grep -oP '"path"[[:space:]]*"\K[^"]+' "$lf" 2>/dev/null || true)
+        done < <(grep -oP '"path"[[:space:]]*"\K[^"]+' "$lf" || true)
       fi
       for steamlib in "''${libs[@]}"; do
         manifest="$steamlib/steamapps/appmanifest_$appid.acf"
@@ -43,7 +43,7 @@
         printf '%s\n' "$root"
         lf="$root/steamapps/libraryfolders.vdf"
         if [ -f "$lf" ]; then
-          grep -oP '"path"[[:space:]]*"\K[^"]+' "$lf" 2>/dev/null || true
+          grep -oP '"path"[[:space:]]*"\K[^"]+' "$lf" || true
         fi
       done < <(_steam_roots)
     } | sort -u

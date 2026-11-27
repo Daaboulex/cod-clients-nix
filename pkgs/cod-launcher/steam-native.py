@@ -164,7 +164,10 @@ def clear_compat_tool(config_paths, appids):
         try:
             with open(path, encoding="utf-8") as handle:
                 data = vdf.load(handle)
-        except Exception:
+        except Exception as error:
+            sys.stderr.write(
+                f"cod-steam-native: cannot parse {path} ({error}), so its compat tool mapping stays.\n"
+            )
             continue
         store = data
         for key in ("InstallConfigStore", "Software", "Valve", "Steam"):
