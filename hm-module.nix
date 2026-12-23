@@ -546,7 +546,7 @@ in
 
   config = lib.mkIf cfg.enable (
     let
-      clients = (pkgs.callPackage ./pkgs/cod-launcher/clients.nix { }) {
+      clients = ((pkgs.extend (import ./fixes.nix lib)).callPackage ./pkgs/cod-launcher/clients.nix { }) {
         inherit (cfg) protonPath protonPaths;
         plutoniumDotnet = cfg.plutonium.dotnet;
         plutoniumExtraWinetricks = cfg.plutonium.extraWinetricks;

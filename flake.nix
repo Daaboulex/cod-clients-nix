@@ -36,7 +36,12 @@
       flake.homeModules.default = import ./hm-module.nix;
       flake.homeModules.cod-clients = import ./hm-module.nix;
 
-      flake.overlays.default =
+      flake.overlays.default = inputs.nixpkgs.lib.composeManyExtensions [
+        inputs.self.overlays.probe
+        (import ./fixes.nix inputs.nixpkgs.lib)
+      ];
+
+      flake.overlays.probe =
         _final: prev:
         let
           clients = (prev.callPackage ./pkgs/cod-launcher/clients.nix { }) { };

@@ -68,7 +68,7 @@ h1 = mkFarmClient {
 
 ### `mkAlterware`
 
-For the AlterWare family (iw5/iw6/s1/iw2). It runs the native `alterware-launcher` (from nixpkgs) to update the client into the owned Steam game dir, then launches `<gamedir>/<code>.exe` under umu. Spec: `name`, `desktopName`, `code`, `appid`, `exe`, `modes`.
+For the AlterWare family (iw5/iw6/s1/iw2). It runs the native `alterware-launcher` to update the client into the owned Steam game dir, then launches `<gamedir>/<code>.exe` under umu. Spec: `name`, `desktopName`, `code`, `appid`, `exe`, `modes`.
 
 ### Client roster
 
