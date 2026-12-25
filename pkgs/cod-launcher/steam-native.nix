@@ -57,7 +57,9 @@ writeShellApplication {
     compat="$(
       while IFS= read -r root; do
         for d in "$root"/compatibilitytools.d/*/; do
-          [ -f "''${d}proton" ] && basename "''${d%/}"
+          if [ -f "''${d}proton" ]; then
+            basename "''${d%/}"
+          fi
         done
       done < <(_steam_roots) | sort -V | tail -n1
     )"
