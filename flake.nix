@@ -155,7 +155,10 @@
               };
             }).cblauncher;
 
-          std.vm.sandbox = import ./pkgs/cod-launcher/sandbox-test.nix { inherit jail pkgs; };
+          std.vm = {
+            sandbox = import ./pkgs/cod-launcher/sandbox-test.nix { inherit jail pkgs; };
+            windows-program = import ./pkgs/cod-launcher/windows-program-test.nix { inherit jail pkgs; };
+          };
 
           checks.steam-add-logic =
             let

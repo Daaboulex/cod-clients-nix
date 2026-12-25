@@ -29,6 +29,14 @@ nix flake check
 | `steam-add-logic` | Runs `pkgs/cod-launcher/steam-add-test.py` against `steam-add.py` |
 | `steam-native-logic` | Runs `pkgs/cod-launcher/steam-native-test.py` against `steam-native.py` |
 
+One more test needs the network, so no CI run starts it. It opens a small
+Windows program with the real umu, Proton and Steam Runtime inside the sandbox,
+and asks it what it can read and whether it has Direct3D:
+
+```bash
+nix build .#vm.windows-program-sway.driver && ./result/bin/nixos-test-driver
+```
+
 ## Platform and inputs
 
 The flake builds for `x86_64-linux` only and follows nixpkgs `nixos-unstable`.
