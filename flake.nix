@@ -99,41 +99,48 @@
             inherit (inputs) nixpkgs home-manager;
             inherit system;
             module = ./hm-module.nix;
-            config.programs.cod-clients = {
-              enable = true;
-              plutonium.enable = true;
-              t7x.enable = true;
-              t7x.extraWinetricks = [ "mf" ];
-              h1.enable = true;
-              h1.extraWinetricks = [ "mf" ];
-              h2.enable = true;
-              h2.extraWinetricks = [ "mf" ];
-              alterware = {
-                iw5.enable = true;
-                iw6.enable = true;
-                s1.enable = true;
-                iw2.enable = true;
+            config.programs.cod-clients =
+              let
+                tuned = {
+                  enable = true;
+                  extraWinetricks = [ "mf" ];
+                  extraArgs = [ "-someflag" ];
+                  env.PROTON_LOG = "1";
+                };
+                installedAt = option: tuned // { ${option} = "/games/probe"; };
+              in
+              {
+                enable = true;
+                maxFps = 117;
+                protonPaths.s1 = "/probe-proton";
+                desktopEntries.boiii = false;
+                plutonium = tuned // {
+                  dotnet = true;
+                };
+                t7x = installedAt "blackOps3Dir";
+                h1 = installedAt "mwrDir";
+                h2 = installedAt "mw2crDir";
+                hmw = installedAt "mwrDir";
+                boiii = installedAt "blackOps3Dir";
+                alterware = inputs.nixpkgs.lib.genAttrs [ "iw5" "iw6" "s1" "iw2" ] (_: installedAt "gameDir");
+                cblauncher = tuned // {
+                  gameDirs = [ "/tmp/cb-games" ];
+                  gameSettings."iw5mp.exe" = {
+                    registry."".Version = "win7";
+                    dxvk = "d3d9.maxFrameRate = 240";
+                  };
+                  subProton."probe.exe" = {
+                    protonPath = "/probe-proton";
+                    gameDir = "/tmp/cb-games/probe";
+                    env.PROTON_ENABLE_WAYLAND = "1";
+                  };
+                  subProton."iw3mp.exe".protonPath = "/probe-proton";
+                };
+                steamAdd.enable = true;
+                steamNative.enable = true;
+                steamLink.enable = true;
+                cleanops.enable = true;
               };
-              hmw.enable = true;
-              hmw.extraWinetricks = [ "mf" ];
-              boiii.enable = true;
-              boiii.extraWinetricks = [ "mf" ];
-              cblauncher.enable = true;
-              cblauncher.gameDirs = [ "/tmp/cb-games" ];
-              cblauncher.extraWinetricks = [ "dotnet472" ];
-              cblauncher.extraArgs = [ "-someflag" ];
-              cblauncher.env.PROTON_LOG = "1";
-              cblauncher.subProton."probe.exe" = {
-                protonPath = "/probe-proton";
-                gameDir = "/tmp/cb-games/probe";
-                env.PROTON_ENABLE_WAYLAND = "1";
-              };
-              cblauncher.subProton."iw3mp.exe".protonPath = "/probe-proton";
-              steamAdd.enable = true;
-              steamNative.enable = true;
-              steamLink.enable = true;
-              cleanops.enable = true;
-            };
           };
 
           checks.sub-proton-build =
