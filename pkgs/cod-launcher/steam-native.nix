@@ -103,7 +103,7 @@ writeShellApplication {
     add_farm t7x "t7x: Black Ops III" "game/t7x.exe" 311210
     add_farm boiii "BOIII: Black Ops III" "game/boiii.exe" 311210
     add_farm h1 "h1-mod: Modern Warfare Remastered" "game/h1-mod.exe" 393080
-    add_farm h2 "h2-mod: MW2 Campaign Remastered" "game/h2-mod.exe" 1213210
+    add_farm h2 "h2-mod: MW2 Campaign Remastered" "game/h2-mod.exe" ""
 
     if command -v cod-cblauncher >/dev/null 2>&1; then
       add_shortcut "CB Launcher" "$state_root/cblauncher/cb-launcher.exe" \
