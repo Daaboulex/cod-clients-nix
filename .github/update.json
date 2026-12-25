@@ -3,12 +3,6 @@
   "upstream": {
     "type": "none"
   },
-  "packageFile": null,
-  "hashes": [],
-  "verify": {
-    "binary": null,
-    "check": "wrapper"
-  },
   "description": "Community Call of Duty clients packaged for NixOS - Home Manager launcher module (umu + Proton + bubblewrap)",
   "topics": [
     "nix",
