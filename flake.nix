@@ -21,6 +21,10 @@
 
   outputs =
     inputs@{ flake-parts, ... }:
+    let
+      inherit (inputs.std.lib) jail;
+      homeModule = inputs.nixpkgs.lib.modules.importApply ./hm-module.nix { inherit jail; };
+    in
     flake-parts.lib.mkFlake { inherit inputs; } {
       systems = [ "x86_64-linux" ];
 
@@ -28,13 +32,13 @@
         inputs.std.flakeModules.base
         {
           perSystem.std.option-reference = {
-            "Home Manager module" = ./hm-module.nix;
+            "Home Manager module" = homeModule;
           };
         }
       ];
 
-      flake.homeModules.default = import ./hm-module.nix;
-      flake.homeModules.cod-clients = import ./hm-module.nix;
+      flake.homeModules.default = homeModule;
+      flake.homeModules.cod-clients = homeModule;
 
       flake.overlays.default = inputs.nixpkgs.lib.composeManyExtensions [
         inputs.self.overlays.probe
@@ -44,7 +48,7 @@
       flake.overlays.probe =
         _final: prev:
         let
-          clients = (prev.callPackage ./pkgs/cod-launcher/clients.nix { }) { };
+          clients = (prev.callPackage ./pkgs/cod-launcher/clients.nix { inherit jail; }) { };
         in
         {
           cod-plutonium = clients.plutonium;
@@ -98,7 +102,7 @@
           checks.module-eval-hm = inputs.std.lib.homeModuleCheck {
             inherit (inputs) nixpkgs home-manager;
             inherit system;
-            module = ./hm-module.nix;
+            module = homeModule;
             config.programs.cod-clients =
               let
                 tuned = {
@@ -144,12 +148,14 @@
           };
 
           checks.sub-proton-build =
-            ((pkgs.callPackage ./pkgs/cod-launcher/clients.nix { }) {
+            ((pkgs.callPackage ./pkgs/cod-launcher/clients.nix { inherit jail; }) {
               cblauncherSubProton."probe.exe" = {
                 protonPath = "/probe-proton";
                 gameDir = "/probe-games";
               };
             }).cblauncher;
+
+          std.vm.sandbox = import ./pkgs/cod-launcher/sandbox-test.nix { inherit jail pkgs; };
 
           checks.steam-add-logic =
             let

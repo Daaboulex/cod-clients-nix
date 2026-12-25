@@ -1,4 +1,5 @@
 {
+  jail,
   lib,
   callPackage,
   proton-ge-bin,
@@ -64,7 +65,7 @@
 }:
 
 let
-  mk = callPackage ./. { };
+  mk = callPackage ./. { inherit jail; };
   steamResolver = import ./steam-resolve.nix;
   steamlinkPkg = (callPackage ./steamlink.nix { }) { resolver = steamResolver; };
   steamaddPkg = callPackage ./steam-add.nix { };

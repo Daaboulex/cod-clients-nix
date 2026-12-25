@@ -16,7 +16,7 @@ It is a consumer of the Nix Packaging Standard (`github:Daaboulex/nix-packaging-
 | [`hm-module.nix`](hm-module.nix) | The `programs.cod-clients` option surface + package wiring |
 | [`pkgs/cod-launcher/default.nix`](pkgs/cod-launcher/default.nix) | The base launcher builder |
 | [`pkgs/cod-launcher/clients.nix`](pkgs/cod-launcher/clients.nix) | Every client + the `mkFarmClient` / `mkAlterware` helpers |
-| [`pkgs/cod-launcher/sandbox.nix`](pkgs/cod-launcher/sandbox.nix) | `cod_launch` - the bubblewrap wrapper |
+| [`pkgs/cod-launcher/sandbox.nix`](pkgs/cod-launcher/sandbox.nix) | The sandbox every umu run goes through, declared with jail.nix |
 | [`pkgs/cod-launcher/steam-resolve.nix`](pkgs/cod-launcher/steam-resolve.nix) | Steam-library resolver (native/Flatpak/Snap, moved libraries) |
 | [`pkgs/cod-launcher/steamlink.nix`](pkgs/cod-launcher/steamlink.nix) | `cod-steamlink` - reversible exe-swap for Steam hours |
 | `pkgs/cod-launcher/steam-add.{nix,py}` | `cod-steam-add` - native-launcher non-Steam shortcuts |
@@ -37,14 +37,14 @@ Every client is one `writeShellApplication` (shellcheck-clean, `set -euo pipefai
 
 The function in [`default.nix`](pkgs/cod-launcher/default.nix), bound as `mk` in [`clients.nix`](pkgs/cod-launcher/clients.nix). Given a client spec it generates a launcher that, at run time:
 
-1. Sources the Steam resolver and the sandbox function.
+1. Sources the Steam resolver and picks how umu runs: in the sandbox, or directly with `COD_SANDBOX=0`.
 2. Creates the client's state dir at `~/.local/share/cod-clients/<name>`.
 3. Resolves Proton (`resolve_proton`: `COD_PROTON` env, then the per-client override file, then the global override file, then `protonPath = "steam"` auto-detect - skipping an aarch64 tool on x86_64 - else the baked default) and validates it points at a directory containing a `proton` script.
 4. On first run, installs the winetricks verbs into the umu prefix (marker-guarded, once).
 5. Syncs the Steam client into the prefix: the `HKLM\Software\Wow6432Node\Valve\Steam` `InstallPath` registry value, plus `steamclient.dll` + `steamclient64.dll` + `GameOverlayRenderer64.dll` + `Steam.dll` + `steam.exe` copied from the installed Steam client's `legacycompat/` dir (found via the Steam-library resolver's roots; symlinked sources are dereferenced). The copy set and the `SteamService.exe -> steam.exe` rename replicate Proton's own prefix task, and like Proton the sync is change-tracked: the marker stores a signature of the source files (name/mtime/size), so a Steam client self-update re-copies on the next launch - a copy-once seed goes stale because Valve updates `legacycompat` and the native `steamclient.so` in place. Proton would do this itself given `STEAM_COMPAT_CLIENT_INSTALL_PATH`, but umu resets that variable to empty (it honors a pre-set `STEAM_COMPAT_INSTALL_PATH` but not the client path), so the launcher carries the sync. boiii-lineage clients (BOIII, t7x, CB Launcher's BO3) gate on the registry value + `steam.exe`, then their `steam_proxy` loads `steamclient64.dll` to build a Steam context - a stub alone passes the gate but hangs; a Steam-less host degrades with a clear message. CB Launcher's BO3 additionally gets `-nosteam` seeded via `launchOptions` by default, because BOIII's Steam integration is an optional sidecar and Valve's library fatally asserts ("stalled cross-thread pipe") when no running Steam client is reachable.
 6. Fetches the self-updating client `.exe` from its official CDN (`curl -fL --remove-on-error`) if absent.
 7. Runs `acquire` / `preLaunch` hooks (per-client setup - farms, alterware-launcher, etc.).
-8. Launches: `cod_launch umu-run "$run" <args>`.
+8. Starts the client's `.exe` with umu.
 
 Key parameters: `name`, `desktopName`, `url`, `exe`, `winetricks`, `env`, `extraArgs`, `acquire`, `preLaunch`, `protonPath`, `sandbox`, `desktopEntry`, `gameSettings`, `subWatch`.
 
@@ -87,7 +87,7 @@ For the AlterWare family (iw5/iw6/s1/iw2). It runs the native `alterware-launche
 
 `umu-launcher` runs the Windows `.exe` under Proton, bringing its own Steam Linux Runtime (no Steam needed). The default Proton is the pinned nixpkgs `proton-ge-bin.steamcompattool` (its `out` is a 112-byte stub - always use `.steamcompattool`).
 
-Every launch is wrapped in an outer bubblewrap (`cod_launch` in [`sandbox.nix`](pkgs/cod-launcher/sandbox.nix)): it exposes `/nix/store` (ro), the Steam-library `steamapps` (ro), the client's own state/prefix (rw), GPU/audio/input/display sockets, the D-Bus session bus, and the network - and hides `$HOME` and everything else. `COD_SANDBOX=0` bypasses it for one launch. The verb install runs unsandboxed (`COD_SANDBOX=0`). A client that must write into game directories (CB Launcher patches installs in place) declares them via `cblauncher.gameDirs` -> the `cod_rw_dirs` bind list, each mounted read-write; the default is empty (fail closed).
+Every umu run, the verb install included, goes through an outer bubblewrap sandbox ([`sandbox.nix`](pkgs/cod-launcher/sandbox.nix)): it exposes `/nix/store` (ro), the Steam-library `steamapps` (ro), the client's own state/prefix (rw), GPU/audio/input/display sockets, a filtered D-Bus session bus, and the network - and hides `$HOME` and everything else. `COD_SANDBOX=0` bypasses it for one launch. A client that must write into game directories (CB Launcher patches installs in place) declares them via `cblauncher.gameDirs` -> the `cod_rw_dirs` bind list, each mounted read-write; the default is empty (fail closed).
 
 The Steam resolver ([`steam-resolve.nix`](pkgs/cod-launcher/steam-resolve.nix)) provides `_steam_roots` (native/Flatpak/Snap base dirs), `resolve_steam_dir <appid>` (follows moved/extra libraries via `libraryfolders.vdf` to the install dir), and `list_steam_libraries`.
 

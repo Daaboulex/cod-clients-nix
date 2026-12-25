@@ -1,10 +1,11 @@
 {
+  jail,
   lib,
+  pkgs,
   writeShellApplication,
   writeText,
   umu-launcher,
   proton-ge-bin,
-  bubblewrap,
   curl,
   coreutils,
   gnugrep,
@@ -36,7 +37,7 @@
 
 let
   steamResolver = import ./steam-resolve.nix;
-  sandboxFn = import ./sandbox.nix;
+  sandboxed = import ./sandbox.nix { inherit jail pkgs umu-launcher; };
   verbStr = lib.concatStringsSep " " winetricks;
   marker = ".prefix-" + builtins.substring 0 12 (builtins.hashString "sha256" verbStr);
   envExports = lib.concatStringsSep "\n" (
@@ -85,7 +86,6 @@ let
     name = "cod-${name}";
     runtimeInputs = [
       umu-launcher
-      bubblewrap
       curl
       coreutils
       gnugrep
@@ -98,7 +98,6 @@ let
     ++ extraRuntimeInputs;
     text = ''
       ${steamResolver}
-      ${sandboxFn}
       cod_seta() {
         mkdir -p "$(dirname "$1")"
         touch "$1"
@@ -109,6 +108,10 @@ let
         fi
       }
       export COD_SANDBOX="''${COD_SANDBOX:-${if sandbox then "1" else "0"}}"
+      runner=umu-run
+      if [ "$COD_SANDBOX" = 1 ]; then
+        runner=${lib.getExe sandboxed}
+      fi
 
       state="''${XDG_DATA_HOME:-$HOME/.local/share}/cod-clients/${name}"
       mkdir -p "$state" "''${XDG_DATA_HOME:-$HOME/.local/share}/umu"
@@ -190,7 +193,7 @@ let
           if [ "''${#verbs_missing[@]}" -gt 0 ]; then
             echo "cod-${name}: prefix setup via winetricks (''${verbs_missing[*]})"
             for verb in "''${verbs_missing[@]}"; do
-              if ! COD_SANDBOX=0 umu-run winetricks -q "$verb"; then
+              if ! "$runner" winetricks -q "$verb"; then
                 case "$verb" in
                   dotnet*)
                     if [ -d "$WINEPREFIX/drive_c/windows/Microsoft.NET/Framework64/v4.0.30319" ]; then
@@ -213,8 +216,8 @@ let
       ''}
       ${lib.optionalString (lib.any (v: lib.hasPrefix "dotnet" v) winetricks) ''
         if [ ! -f "$state/.netroot" ]; then
-          COD_SANDBOX=0 umu-run reg add "HKLM\\Software\\Microsoft\\.NETFramework" /v InstallRoot /t REG_SZ /d "C:\\windows\\Microsoft.NET\\Framework64\\" /f
-          COD_SANDBOX=0 umu-run reg add "HKLM\\Software\\Wow6432Node\\Microsoft\\.NETFramework" /v InstallRoot /t REG_SZ /d "C:\\windows\\Microsoft.NET\\Framework\\" /f
+          "$runner" reg add "HKLM\\Software\\Microsoft\\.NETFramework" /v InstallRoot /t REG_SZ /d "C:\\windows\\Microsoft.NET\\Framework64\\" /f
+          "$runner" reg add "HKLM\\Software\\Wow6432Node\\Microsoft\\.NETFramework" /v InstallRoot /t REG_SZ /d "C:\\windows\\Microsoft.NET\\Framework\\" /f
           touch "$state/.netroot"
         fi
       ''}
@@ -239,7 +242,7 @@ let
       if [ -e "$state/.steam-seed" ]; then seeded="$(cat "$state/.steam-seed")"; fi
       if [ "$seeded" != "$seed_sig" ]; then
         echo "cod-${name}: syncing the installed Steam client into the prefix (boiii-lineage clients load steamclient64.dll)"
-        COD_SANDBOX=0 umu-run reg add 'HKLM\Software\Wow6432Node\Valve\Steam' /v InstallPath /t REG_SZ /d 'C:\Program Files (x86)\Steam' /f
+        "$runner" reg add 'HKLM\Software\Wow6432Node\Valve\Steam' /v InstallPath /t REG_SZ /d 'C:\Program Files (x86)\Steam' /f
         steam_dir="$WINEPREFIX/drive_c/Program Files (x86)/Steam"
         mkdir -p "$steam_dir"
         if [ -n "$seed_src" ]; then
@@ -271,7 +274,7 @@ let
             cat ${regFile}
           } > "$state/gamesettings.reg"
           echo "cod-${name}: applying per-game Wine settings"
-          COD_SANDBOX=0 umu-run regedit /S "$state/gamesettings.reg"
+          "$runner" regedit /S "$state/gamesettings.reg"
         fi
         {
           printf '%s\n' ${lib.escapeShellArg gsHash}
@@ -280,7 +283,7 @@ let
       fi
       if [ -f "$state/.vdesktop" ]; then
         printf 'Windows Registry Editor Version 5.00\n\n[HKEY_CURRENT_USER\\Software\\Wine\\Explorer]\n"Desktop"=-\n' > "$state/vdesktop-off.reg"
-        COD_SANDBOX=0 umu-run regedit /S "$state/vdesktop-off.reg"
+        "$runner" regedit /S "$state/vdesktop-off.reg"
         rm -f "$state/.vdesktop" "$state/vdesktop-on.reg" "$state/vdesktop-off.reg" "$state/windows.txt"
       fi
       ${lib.optionalString (url != "") ''
@@ -321,14 +324,17 @@ let
         rm -rf "$tmpico"
       fi
 
+      export COD_READS="$gamedir"
+      COD_WRITES=$(printf '%s\n' "$gamedir_rw" "''${cod_rw_dirs:-}")
+      export COD_WRITES
       ${
         if subWatch == { } then
           ''
-            cod_launch umu-run "$run" ${argsStr} "$@"
+            exec "$runner" "$run" ${argsStr} "$@"
           ''
         else
           ''
-            (cod_launch umu-run "$run" ${argsStr} "$@") &
+            "$runner" "$run" ${argsStr} "$@" &
             cod_main=$!
             declare -A cod_routed
             while kill -0 "$cod_main" 2>/dev/null; do

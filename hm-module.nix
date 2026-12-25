@@ -1,3 +1,4 @@
+{ jail }:
 {
   config,
   lib,
@@ -105,7 +106,8 @@ in
       description = ''
         Run every client inside a bubblewrap sandbox that exposes only game files
         (Steam libraries, read-only), the client's own prefix/state (read-write),
-        and GPU/audio/input/display/network -- no $HOME or unrelated files. Each
+        and GPU/audio/input/display/network -- no $HOME or unrelated files, and
+        of the session bus only the call that opens a web page. Each
         Steam library's steamapps/shadercache is overlaid with a writable
         per-client directory, so the Steam client library and mesa can write the
         appid-scoped shader cache they expect without touching the real library.
@@ -548,7 +550,10 @@ in
 
   config = lib.mkIf cfg.enable (
     let
-      clients = ((pkgs.extend (import ./fixes.nix lib)).callPackage ./pkgs/cod-launcher/clients.nix { }) {
+      clientsWith = (pkgs.extend (import ./fixes.nix lib)).callPackage ./pkgs/cod-launcher/clients.nix {
+        inherit jail;
+      };
+      clients = clientsWith {
         inherit (cfg) protonPath protonPaths;
         plutoniumDotnet = cfg.plutonium.dotnet;
         plutoniumExtraWinetricks = cfg.plutonium.extraWinetricks;

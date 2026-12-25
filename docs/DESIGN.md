@@ -46,7 +46,7 @@ The sandbox exposes what a game needs:
 - the client's own prefix and state, read-write
 - `/nix/store`
 - GPU, audio, input and display
-- the D-Bus session bus and the network
+- the network
 
 Some clients get more. An AlterWare client gets its game directory read-write.
 CB Launcher gets the directories named in `cblauncher.gameDirs` read-write. A
@@ -62,9 +62,18 @@ It hides `$HOME` and every unrelated file, and umu's own Steam Runtime
 container runs inside it. Set `COD_SANDBOX=0` in the environment to bypass it
 for a single launch, for debugging.
 
-Two things run outside it. The one-time prefix setup, which is the winetricks
-verbs and the registry writes, runs unsandboxed. So does a shortcut made by
-`cod-steam-native`, because Steam starts that `.exe` itself.
+The session bus is filtered. A client can ask the desktop to open a web page,
+and nothing else answers. On an open bus it could ask your service manager to
+start a program outside the sandbox.
+
+The winetricks verbs and the registry writes run inside the sandbox too,
+because they start Wine in a folder the client can write to. Only a shortcut
+made by `cod-steam-native` runs outside it: Steam starts that `.exe` itself.
+
+[`sandbox.nix`](../pkgs/cod-launcher/sandbox.nix) declares it with the packaging
+standard's `jail`. Why it is an outer sandbox with the Steam Runtime inside is on
+the standard's page on
+[confining a program](https://github.com/Daaboulex/nix-packaging-standard/blob/main/docs/packaging/sandbox.md#a-windows-program).
 
 ## Choosing Proton
 
