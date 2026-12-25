@@ -98,7 +98,7 @@ The Steam resolver ([`steam-resolve.nix`](pkgs/cod-launcher/steam-resolve.nix)) 
 1. `COD_PROTON=<path>` - env override for a single launch.
 2. `~/.config/cod-clients/<name>.proton` - per-client override file.
 3. `~/.config/cod-clients/proton` - global override file.
-4. `protonPath = "steam"` - auto-detect the newest Proton in Steam's `compatibilitytools.d` (an aarch64 tool is skipped on an x86_64 host, guarding against a wrongly downloaded arm64 GE-Proton).
+4. `protonPath = "steam"` - take the Proton in Steam's `compatibilitytools.d` whose path sorts last in version order (an aarch64 tool is skipped on an x86_64 host, guarding against a wrongly downloaded arm64 GE-Proton).
 5. The baked `protonPath` default - pinned nixpkgs GE-Proton, reproducible.
 
 `cod-proton` (in [`proton.nix`](pkgs/cod-launcher/proton.nix), installed by the module when `protonPath = "steam"`) is the picker UI for the override files: a KDE/GNOME dialog or numbered terminal menu of installed Protons that writes/clears them.

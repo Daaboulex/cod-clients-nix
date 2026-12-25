@@ -31,7 +31,7 @@ Each launcher downloads from one place:
 | `cod-hmw` | `https://ghost.cdn.horizonmw.org/launcher/HMW_Launcher.zip` |
 | `cod-boiii` | `https://github.com/Ezz-lol/boiii-free/releases/latest/download/boiii.exe` |
 | `cod-cblauncher` | `https://github.com/CBServers/updater/raw/main/updater/cb-launcher/cb-launcher.exe` |
-| `cod-iw5`, `cod-iw6`, `cod-s1`, `cod-iw2` | through the `alterware-launcher` package from nixpkgs |
+| `cod-iw5`, `cod-iw6`, `cod-s1`, `cod-iw2` | through the `alterware-launcher` package, which this flake's overlay builds from `https://git.alterware.dev/alterware/alterware-launcher` |
 | `cod-cleanops` | `https://raw.githubusercontent.com/notnightwolf/cleanopsT7/main/d3d11.dll` |
 
 ## The sandbox
@@ -70,8 +70,9 @@ verbs and the registry writes, runs unsandboxed. So does a shortcut made by
 
 `protonPath` is what umu runs the clients under. The default pins the nixpkgs
 GE-Proton reproducibly, through its `steamcompattool` output. Set it to
-`"steam"` to auto-detect the newest Proton in your Steam `compatibilitytools.d`,
-which is where ProtonPlus installs its builds, or to a specific Proton path.
+`"steam"` to take the Proton in your Steam `compatibilitytools.d` whose path
+sorts last in version order, which is where ProtonPlus installs its builds, or
+to a specific Proton path.
 
 The auto-detect skips an aarch64 Proton build on an x86_64 host, so a wrongly
 downloaded arm64 GE-Proton cannot be picked.

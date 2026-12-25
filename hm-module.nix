@@ -49,9 +49,10 @@ in
       description = ''
         Proton the clients run under (a directory containing the `proton` script). The
         default pins nixpkgs GE-Proton reproducibly. Set it to the string "steam" to
-        auto-detect the newest Proton in your Steam compatibilitytools.d (where ProtonPlus
-        installs its builds; an aarch64 build is skipped on x86_64), or to a specific
-        Proton path. Three runtime overrides need no rebuild, highest first:
+        take the Proton in your Steam compatibilitytools.d whose path sorts last in
+        version order (where ProtonPlus installs its builds; an aarch64 build is skipped
+        on x86_64), or to a specific Proton path. Three runtime overrides need no
+        rebuild, highest first:
         COD_PROTON=<path> for a single launch; the per-client file
         $XDG_CONFIG_HOME/cod-clients/<name>.proton; the global
         $XDG_CONFIG_HOME/cod-clients/proton. Each file holds a Proton path or a
@@ -76,7 +77,8 @@ in
         prefix, so different clients can run different wine majors from one config.
         CB Launcher is one process tree: every game it spawns is a plain child
         process inheriting the cblauncher entry, so a per-game Proton through CB
-        does not exist.
+        does not exist. The example's pkgs.proton-ge is not in nixpkgs: it comes
+        from the overlay of github:Daaboulex/proton-ge-nix.
       '';
     };
 
@@ -371,8 +373,8 @@ in
         type = lib.types.listOf lib.types.str;
         default = [ ];
         description = ''
-          Extra arguments passed to cb-launcher.exe, appended after the packaged
-          -portable and --in-process-gpu flags.
+          Extra arguments passed to cb-launcher.exe, appended after the flags the
+          package itself passes.
         '';
       };
       env = lib.mkOption {
@@ -479,7 +481,7 @@ in
               protonPath = lib.mkOption {
                 type = lib.types.nullOr lib.types.str;
                 default = null;
-                description = "Proton directory this game runs under, e.g. \"\${pkgs.proton-ge.v10.steamcompattool}\"; null inherits the global protonPath.";
+                description = "Proton directory this game runs under, e.g. \"\${pkgs.proton-ge.v10.steamcompattool}\" with the overlay of github:Daaboulex/proton-ge-nix, which provides pkgs.proton-ge; null inherits the global protonPath.";
               };
               gameDir = lib.mkOption {
                 type = lib.types.nullOr lib.types.str;

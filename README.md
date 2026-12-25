@@ -84,7 +84,7 @@ and default: [docs/OPTIONS.md](docs/OPTIONS.md).
 
 | Option | What it is for |
 |---|---|
-| `protonPath` | The Proton the clients run under. The default is the GE-Proton pinned by nixpkgs. `"steam"` picks the newest one in Steam's `compatibilitytools.d` |
+| `protonPath` | The Proton the clients run under. The default is the GE-Proton pinned by nixpkgs. `"steam"` picks the one in Steam's `compatibilitytools.d` whose path sorts last in version order |
 | `plutonium.dotnet` | Adds `dotnet472` to the Plutonium prefix, which Modern Warfare 3 needs. Off by default because the install is slow |
 | `t7x.blackOps3Dir` | Where Black Ops III is, when it is not found in your Steam libraries. The other clients that look a game up in Steam have the same kind of option |
 | `h2.mw2crDir` | Where MW2 Campaign Remastered is. `cod-h2` cannot find it on its own |

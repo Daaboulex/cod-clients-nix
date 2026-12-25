@@ -185,9 +185,10 @@ stays inspectable in the tray popup.
 ### CB Launcher dropdowns (language and others) do not appear
 
 CEF `<select>` popups are separate native windows that Wine has historically
-failed to paint (WineHQ bug 33943). The launcher forces software compositing
-(`--disable-gpu --disable-gpu-compositing`, on top of `--in-process-gpu`), the
-standard CEF-under-Wine cure, which costs nothing for a launcher UI.
+failed to paint (WineHQ bug 33943, since closed as fixed). The launcher forces
+software compositing (`--disable-gpu --disable-gpu-compositing`, on top of
+`--in-process-gpu`), the standard CEF-under-Wine cure, which costs nothing for a
+launcher UI. The flags are kept: a launch without them is untested.
 
 If a dropdown still misbehaves, the popup usually exists but is unpainted.
 Hover or sweep the mouse where the options would be, or use the arrow keys and

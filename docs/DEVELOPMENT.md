@@ -32,7 +32,7 @@ nix flake check
 
 The flake builds for `x86_64-linux` only and follows nixpkgs `nixos-unstable`.
 There is no aarch64 build: these are Windows game clients under Proton and
-Wine, and umu-launcher and proton-ge-bin are x86_64 only.
+Wine, and nixpkgs' umu-launcher does not evaluate on aarch64-linux.
 
 ## CI
 
