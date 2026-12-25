@@ -402,7 +402,10 @@ in
     inherit sandbox;
     desktopName = "Horizon MW";
     protonPath = protonPaths.hmw or protonPath;
-    extraRuntimeInputs = [ unzip ];
+    extraRuntimeInputs = [
+      jq
+      unzip
+    ];
     winetricks = [
       "vcrun2022"
       "corefonts"
@@ -433,8 +436,8 @@ in
 
       if [ ! -f "$state/HMW Launcher.exe" ]; then
         echo "cod-hmw: fetching Horizon MW Launcher"
-        curl -fL --remove-on-error --output "$state/HMW_Launcher.zip" \
-          "https://ghost.cdn.horizonmw.org/launcher/HMW_Launcher.zip"
+        hmw_url="$(curl -fsSL https://api.horizonmw.org/downloads/latest | jq -er '.fileUrl')"
+        curl -fL --remove-on-error --output "$state/HMW_Launcher.zip" "$hmw_url"
         unzip -o "$state/HMW_Launcher.zip" -d "$state/"
       fi
       run="$state/HMW Launcher.exe"

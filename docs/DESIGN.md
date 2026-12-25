@@ -28,7 +28,7 @@ Each launcher downloads from one place:
 | `cod-t7x` | `https://master.bo3.eu/t7x/t7x.exe` |
 | `cod-h1` | `https://github.com/auroramod/h1-mod/releases/latest/download/h1-mod.exe` |
 | `cod-h2` | `https://h2-mod.alicent.cat/data/h2-mod.exe` |
-| `cod-hmw` | `https://ghost.cdn.horizonmw.org/launcher/HMW_Launcher.zip` |
+| `cod-hmw` | the `fileUrl` that `https://api.horizonmw.org/downloads/latest` names |
 | `cod-boiii` | `https://github.com/Ezz-lol/boiii-free/releases/latest/download/boiii.exe` |
 | `cod-cblauncher` | `https://github.com/CBServers/updater/raw/main/updater/cb-launcher/cb-launcher.exe` |
 | `cod-iw5`, `cod-iw6`, `cod-s1`, `cod-iw2` | through the `alterware-launcher` package, which this flake's overlay builds from `https://git.alterware.dev/alterware/alterware-launcher` |
