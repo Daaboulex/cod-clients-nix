@@ -39,9 +39,9 @@ nix build .#vm.windows-program-sway.driver && ./result/bin/nixos-test-driver
 
 ## Platform and inputs
 
-The flake builds for `x86_64-linux` only and follows nixpkgs `nixos-unstable`.
-There is no aarch64 build: these are Windows game clients under Proton and
-Wine, and nixpkgs' umu-launcher does not evaluate on aarch64-linux.
+The flake builds for `x86_64-linux` and `aarch64-linux` and follows nixpkgs
+`nixos-unstable`. The clients are x86 Windows programs on both. On aarch64
+GE-Proton's own ARM build translates them, in Valve's ARM runtime.
 
 ## CI
 

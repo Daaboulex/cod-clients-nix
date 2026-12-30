@@ -1,8 +1,9 @@
 { jail, pkgs }:
 let
-  program = pkgs.pkgsCross.mingw-msvcrt-x86_64.runCommandCC "windows-program" { } ''
+  program = pkgs.runCommand "windows-program" { nativeBuildInputs = [ pkgs.zig ]; } ''
     mkdir "$out"
-    $CC -Wall -Werror -O2 -mwindows ${./windows-program.c} -o "$out/program.exe" -ld3d11
+    export ZIG_GLOBAL_CACHE_DIR=$TMPDIR/zig
+    zig cc -target x86_64-windows-gnu -Wall -Werror -O2 -Wl,--subsystem,windows ${./windows-program.c} -o "$out/program.exe" -ld3d11
   '';
 
   launcher = pkgs.callPackage ./default.nix { inherit jail; } {

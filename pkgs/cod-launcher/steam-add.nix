@@ -88,6 +88,9 @@ writeShellApplication {
     description = "Adds the installed Call of Duty clients to Steam as shortcuts, lists them and takes them out again";
     homepage = "https://github.com/Daaboulex/cod-clients-nix";
     license = lib.licenses.mit;
-    platforms = [ "x86_64-linux" ];
+    platforms = [
+      "x86_64-linux"
+      "aarch64-linux"
+    ];
   };
 }

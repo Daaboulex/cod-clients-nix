@@ -131,6 +131,9 @@ writeShellApplication {
     homepage = "https://github.com/Daaboulex/cod-clients-nix";
     license = lib.licenses.mit;
     mainProgram = "cod-steam-native";
-    platforms = [ "x86_64-linux" ];
+    platforms = [
+      "x86_64-linux"
+      "aarch64-linux"
+    ];
   };
 }

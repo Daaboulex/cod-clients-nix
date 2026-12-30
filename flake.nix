@@ -26,7 +26,10 @@
       homeModule = inputs.nixpkgs.lib.modules.importApply ./hm-module.nix { inherit jail; };
     in
     flake-parts.lib.mkFlake { inherit inputs; } {
-      systems = [ "x86_64-linux" ];
+      systems = [
+        "x86_64-linux"
+        "aarch64-linux"
+      ];
 
       imports = [
         inputs.std.flakeModules.base
@@ -159,6 +162,28 @@
             sandbox = import ./pkgs/cod-launcher/sandbox-test.nix { inherit jail pkgs; };
             windows-program = import ./pkgs/cod-launcher/windows-program-test.nix { inherit jail pkgs; };
           };
+
+          checks.newest-proton-fits-the-machine =
+            let
+              launcher =
+                ((pkgs.callPackage ./pkgs/cod-launcher/clients.nix { inherit jail; }) { protonPath = "steam"; })
+                .plutonium;
+            in
+            pkgs.runCommand "newest-proton-fits-the-machine" { nativeBuildInputs = [ launcher ]; } ''
+              export HOME=$TMPDIR
+              tools=$HOME/.steam/root/compatibilitytools.d
+              for built_for in x86_64 aarch64; do
+                mkdir -p "$tools/$built_for"
+                touch "$tools/$built_for/proton"
+              done
+              echo '"require_tool_appid" "1628350"' >"$tools/x86_64/toolmanifest.vdf"
+              echo '"require_tool_appid" "4185400"' >"$tools/aarch64/toolmanifest.vdf"
+              rm -r "$tools/$(uname -m)"
+              ! cod-plutonium >said 2>&1
+              cat said
+              grep "no valid Proton" said
+              touch "$out"
+            '';
 
           checks.steam-add-logic =
             let

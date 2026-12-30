@@ -556,8 +556,8 @@ Type: `list of string`. Default: `[ ]`.
 Proton the clients run under (a directory containing the `proton` script). The
 default pins nixpkgs GE-Proton reproducibly. Set it to the string "steam" to
 take the Proton in your Steam compatibilitytools.d whose path sorts last in
-version order (where ProtonPlus installs its builds; an aarch64 build is skipped
-on x86_64), or to a specific Proton path. Three runtime overrides need no
+version order (where ProtonPlus installs its builds; one for another processor
+is skipped), or to a specific Proton path. Three runtime overrides need no
 rebuild, highest first:
 COD_PROTON=<path> for a single launch; the per-client file
 $XDG_CONFIG_HOME/cod-clients/<name>.proton; the global

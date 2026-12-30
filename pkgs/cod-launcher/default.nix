@@ -152,7 +152,7 @@ let
         return 1
       }
       resolve_proton() {
-        local root d host_arch
+        local root d built_for
         if [ -n "''${COD_PROTON:-}" ]; then
           printf '%s\n' "$COD_PROTON"
           return 0
@@ -160,13 +160,14 @@ let
         _proton_from_file "$proton_pref_client" && return 0
         _proton_from_file "$proton_pref_file" && return 0
         if [ "$protonPath_baked" = steam ]; then
-          host_arch="$(uname -m)"
           while IFS= read -r root; do
             for d in "$root"/compatibilitytools.d/*/; do
               [ -f "''${d}proton" ] || continue
-              if [ "$host_arch" = x86_64 ] && [ -f "''${d}toolmanifest.vdf" ] && grep -qE 'require_tool_appid"[[:space:]]*"4185400"' "''${d}toolmanifest.vdf"; then
-                continue
+              built_for=x86_64
+              if [ -f "''${d}toolmanifest.vdf" ] && grep -qE 'require_tool_appid"[[:space:]]*"4185400"' "''${d}toolmanifest.vdf"; then
+                built_for=aarch64
               fi
+              [ "$built_for" = "$(uname -m)" ] || continue
               printf '%s\n' "''${d%/}"
             done
           done < <(_steam_roots) | sort -V | tail -n1
@@ -383,7 +384,10 @@ symlinkJoin {
   meta = {
     description = "${desktopName} launcher (umu-launcher + Proton, bubblewrap-sandboxed) for NixOS";
     homepage = "https://github.com/Daaboulex/cod-clients-nix";
-    platforms = [ "x86_64-linux" ];
+    platforms = [
+      "x86_64-linux"
+      "aarch64-linux"
+    ];
     license = lib.licenses.unfree;
     mainProgram = "cod-${name}";
   };

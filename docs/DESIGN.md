@@ -83,8 +83,8 @@ GE-Proton reproducibly, through its `steamcompattool` output. Set it to
 sorts last in version order, which is where ProtonPlus installs its builds, or
 to a specific Proton path.
 
-The auto-detect skips an aarch64 Proton build on an x86_64 host, so a wrongly
-downloaded arm64 GE-Proton cannot be picked.
+The auto-detect skips a Proton build for another processor, so a wrongly
+downloaded GE-Proton cannot be picked.
 
 Three runtime overrides need no rebuild, in priority order:
 

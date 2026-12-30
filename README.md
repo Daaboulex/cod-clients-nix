@@ -10,9 +10,13 @@ and shows it only the game files and its own state. The client programs are
 fetched from their own servers at the first launch and keep themselves up to
 date. You bring the games.
 
-It runs on x86_64 Linux only. Start with Plutonium and Black Ops 1, Black Ops 2
-or World at War. Every other client is experimental, and several have not been
-verified from start to finish on Linux.
+It runs on x86_64 Linux. On aarch64, which needs a kernel with 4K pages, a
+Windows test program runs through the launchers, and no client has been tried
+yet.
+
+Start with Plutonium and Black Ops 1, Black Ops 2 or World at War. Every other
+client is experimental, and several have not been verified from start to finish
+on Linux.
 
 ## What you get
 
