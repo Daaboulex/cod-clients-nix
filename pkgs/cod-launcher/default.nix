@@ -9,6 +9,7 @@
   curl,
   coreutils,
   gnugrep,
+  gnused,
   icoutils,
   procps,
   util-linux,
@@ -89,6 +90,7 @@ let
       curl
       coreutils
       gnugrep
+      gnused
       icoutils
     ]
     ++ lib.optionals (subWatch != { }) [

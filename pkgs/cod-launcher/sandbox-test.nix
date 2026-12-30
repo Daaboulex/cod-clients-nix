@@ -1,5 +1,18 @@
 { jail, pkgs }:
 let
+  devicesMadeInSoftware =
+    pkgs.writers.writePython3Bin "devices-made-in-software"
+      { libraries = [ pkgs.python3Packages.evdev ]; }
+      ''
+        import time
+        from evdev import UInput, ecodes as e
+
+        stick = (e.ABS_X, (0, -32768, 32767, 0, 0, 0))
+        pad = {e.EV_KEY: [e.BTN_SOUTH, e.BTN_EAST], e.EV_ABS: [stick]}
+        made = [UInput(pad, name="Probe Pad"), UInput(name="Probe Keyboard")]
+        while made:
+            time.sleep(60)
+      '';
   standInForTheGame = pkgs.writeShellApplication {
     name = "umu-run";
     runtimeInputs = [
@@ -27,13 +40,14 @@ let
 
       jq --null-input --compact-output \
         --arg home "$home" \
+        --arg inputs "$(ls /dev/input)" \
         --argjson reads_the_library "$(answer grep -qx data "$library/file")" \
         --argjson writes_the_library "$(answer touch "$library/changed")" \
         --argjson sees_the_machines_processes "$(answer pgrep -x systemd)" \
         --argjson asks_the_service_manager "$(answer busctl --user call org.freedesktop.systemd1 /org/freedesktop/systemd1 org.freedesktop.systemd1.Manager GetUnit s default.target)" \
         --argjson starts_a_container "$(answer bwrap --unshare-user --ro-bind / / --tmpfs /tmp true)" \
         --argjson finds_the_time_zones "$(answer test -e /etc/zoneinfo/UTC)" \
-        '$ARGS.named | .home |= split("\n")'
+        '$ARGS.named | .home |= split("\n") | .inputs |= split("\n")'
     '';
   };
 
@@ -60,6 +74,15 @@ in
       linger = true;
     };
     environment.systemPackages = [ launcher ];
+    boot.kernelModules = [
+      "uinput"
+      "joydev"
+    ];
+    systemd.services.devices-made-in-software = {
+      wantedBy = [ "multi-user.target" ];
+      after = [ "systemd-modules-load.service" ];
+      serviceConfig.ExecStart = "${devicesMadeInSoftware}/bin/devices-made-in-software";
+    };
   };
   testScript = ''
     import json
@@ -79,7 +102,14 @@ in
         return json.loads(as_alice(f"{SESSION} {environment} cod-probe").splitlines()[-1])
 
 
+    def input_node(name):
+        found = machine.wait_until_succeeds(f"grep -lx '{name}' /sys/class/input/event*/device/name")
+        return found.split("/")[4]
+
+
     machine.wait_for_unit("multi-user.target")
+    pad = input_node("Probe Pad")
+    keyboard = input_node("Probe Keyboard")
     machine.wait_for_unit("default.target", "alice")
     as_alice(f"mkdir -p {LIBRARY} && echo data > {LIBRARY}/file && echo private > private")
 
@@ -112,6 +142,10 @@ in
 
     with subtest("the time zones, without which the Steam Runtime does not start, are inside"):
         assert inside["finds_the_time_zones"], inside
+
+    with subtest("a controller made in software, as for Bluetooth and Steam Input, is inside, and a keyboard is not"):
+        assert pad in inside["inputs"], (pad, inside)
+        assert keyboard not in inside["inputs"], (keyboard, inside)
 
     with subtest("the user's service manager, which could start anything outside, does not answer"):
         assert not inside["asks_the_service_manager"], inside

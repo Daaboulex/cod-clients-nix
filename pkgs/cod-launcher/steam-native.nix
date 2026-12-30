@@ -3,6 +3,7 @@
   writeShellApplication,
   python3,
   coreutils,
+  gnugrep,
   procps,
   jq,
 }:
@@ -16,6 +17,7 @@ writeShellApplication {
   runtimeInputs = [
     py
     coreutils
+    gnugrep
     procps
     jq
   ];

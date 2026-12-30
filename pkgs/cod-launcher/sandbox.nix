@@ -38,10 +38,23 @@ inSandbox "cod-sandbox" umu-launcher (
         uses "$node"
       done
 
+      hardware_or_gamepad() {
+        local device="/sys/class/input/''${1##*/}" joystick
+        if [[ $(readlink -f "$device") != */devices/virtual/* ]]; then
+          return 0
+        fi
+        for joystick in "$device/device"/js*; do
+          if [ -e "$joystick" ]; then
+            return 0
+          fi
+        done
+        return 1
+      }
+
       RUNTIME_ARGS+=(--tmpfs /dev/input)
       only_virtual=1
       for node in /dev/input/event* /dev/input/js* /dev/input/mouse*; do
-        if [ -e "$node" ] && [[ $(readlink -f "/sys/class/input/''${node##*/}") != */devices/virtual/* ]]; then
+        if [ -e "$node" ] && hardware_or_gamepad "$node"; then
           uses "$node"
           only_virtual=0
         fi
