@@ -25,6 +25,7 @@ nix flake check
 |---|---|
 | `module-eval-hm` | Evaluates the Home Manager module with every client and helper enabled |
 | `sub-proton-build` | Builds CB Launcher with a `cblauncher.subProton` entry |
+| `newest-proton-fits-the-machine` | Starts a launcher with `protonPath = "steam"` where Steam has only a Proton for another processor, which it must refuse |
 | `vm-sandbox` | Boots a virtual machine and starts a launcher in its sandbox, with a stand-in for the game that reports what it can reach: the home, the Steam library, the machine's processes, the user's service manager, a controller and a keyboard made in software |
 | `steam-add-logic` | Runs `pkgs/cod-launcher/steam-add-test.py` against `steam-add.py` |
 | `steam-native-logic` | Runs `pkgs/cod-launcher/steam-native-test.py` against `steam-native.py` |
