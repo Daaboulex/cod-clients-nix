@@ -32,6 +32,7 @@ in
   };
   testScript = ''
     import json
+    from datetime import timedelta
 
     HOME = "/home/alice"
     LIBRARY = f"{HOME}/.local/share/Steam/steamapps/common/Game"
@@ -56,7 +57,7 @@ in
     with subtest("closing it ends the sandbox and leaves nothing behind"):
         desktop.close(PROGRAM)
         desktop.wait_until_closed(PROGRAM)
-        machine.wait_until_fails("pgrep -u alice -f cod-sandbox", timeout=120)
+        machine.wait_until_fails("pgrep -u alice -f cod-sandbox", timeout=timedelta(minutes=2))
         machine.fail("ls -d /tmp/tmp.*/socket")
   '';
 }
