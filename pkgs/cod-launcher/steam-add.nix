@@ -1,4 +1,5 @@
 {
+  lib,
   writeShellApplication,
   python3,
   coreutils,
@@ -83,4 +84,10 @@ writeShellApplication {
 
     printf '%s' "$payload" | python3 ${./steam-add.py} "$cmd"
   '';
+  meta = {
+    description = "Adds the installed Call of Duty clients to Steam as shortcuts, lists them and takes them out again";
+    homepage = "https://github.com/Daaboulex/cod-clients-nix";
+    license = lib.licenses.mit;
+    platforms = [ "x86_64-linux" ];
+  };
 }
